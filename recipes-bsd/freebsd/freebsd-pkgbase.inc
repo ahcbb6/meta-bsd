@@ -1,5 +1,7 @@
 # Translate FreeBSD package metadata into something OE can understand
 
+FREEBSD_PKGBASE_DIR = "${LAYERDIR_bsd}/lib/freebsd_pkgbase"
+
 PACKAGES_DYNAMIC = "^freebsd-(?!base-files(?:-|$)|image(?:-|$)|tools-native(?:-|$)).*"
 PACKAGE_NO_LOCALE = "1"
 # Preserve dynamically assigned module exemptions for the separate QA task.
