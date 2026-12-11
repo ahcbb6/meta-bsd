@@ -2,20 +2,22 @@ FILESEXTRAPATHS:prepend := "${THISDIR}/files:"
 require recipes-bsd/freebsd/freebsd-alternatives.inc
 
 # These fragments would override the selected FreeBSD defconfig.
-SRC_URI:remove:class-target:freebsd += "file://login-utilities.cfg"
-SRC_URI:remove:class-target:freebsd += "file://mount-via-label.cfg"
-SRC_URI:remove:class-target:freebsd += "file://mkdosfs.cfg"
-SRC_URI:remove:class-target:freebsd += "file://getopts.cfg"
-SRC_URI:remove:class-target:freebsd += "file://longopts.cfg"
-SRC_URI:remove:class-target:freebsd += "file://resize.cfg"
-SRC_URI:remove:class-target:freebsd += "file://init.cfg"
-SRC_URI:remove:class-target:freebsd += "file://mdev.cfg"
-SRC_URI:remove:class-target:freebsd += "file://syslog.cfg"
-SRC_URI:remove:class-target:freebsd += "file://unicode.cfg"
-SRC_URI:remove:class-target:freebsd += "file://rev.cfg"
-SRC_URI:remove:class-target:freebsd += "file://pgrep.cfg"
-SRC_URI:remove:class-target:freebsd += "file://fdisk-gpt.cfg"
-SRC_URI:remove:class-target:freebsd += "file://sha_accel.cfg"
+SRC_URI:remove:class-target:freebsd = " \
+    file://login-utilities.cfg \
+    file://mount-via-label.cfg \
+    file://mkdosfs.cfg \
+    file://getopts.cfg \
+    file://longopts.cfg \
+    file://resize.cfg \
+    file://init.cfg \
+    file://mdev.cfg \
+    file://syslog.cfg \
+    file://unicode.cfg \
+    file://rev.cfg \
+    file://pgrep.cfg \
+    file://fdisk-gpt.cfg \
+    file://sha_accel.cfg \
+"
 BUSYBOX_SPLIT_SUID:class-target:freebsd = "0"
 EXTRA_OEMAKE:append:class-target:freebsd = " AR='${AR}'"
 RRECOMMENDS:${PN}:remove:class-target:freebsd = "${PN}-udhcpc"
