@@ -10,6 +10,14 @@ Currently supported BSPs:
 - qemux86-64
 - qemuarm64
 
+## CI status
+
+| Branch | GitHub Actions |
+| --- | --- |
+| `main` | [![FreeBSD images - main](https://github.com/ahcbb6/meta-bsd/actions/workflows/freebsd.yml/badge.svg?branch=main)](https://github.com/ahcbb6/meta-bsd/actions/workflows/freebsd.yml?query=branch%3Amain) |
+
+Each badge shows the combined workflow status for `qemux86-64` and `qemuarm64`.
+
 ## Dependencies
 
 This layer depends on:
