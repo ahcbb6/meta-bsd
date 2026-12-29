@@ -1,0 +1,92 @@
+From: Alejandro Hernandez <alejandro@enedino.org>
+Subject: [PATCH] ld: add the NetBSD AArch64 linker emulations
+
+GAS and BFD already recognize this target, but ld does not. Adapt the
+emulation parameters from NetBSD's netbsd-11 binutils tree, retaining
+its native text address and PLT layout. Only the 64-bit emulations are
+needed; the layer does not build NetBSD's 32-bit compatibility world.
+
+Upstream-Status: Pending
+Signed-off-by: Alejandro Hernandez <alejandro@enedino.org>
+
+--- a/ld/configure.tgt
++++ b/ld/configure.tgt
+@@ -92,6 +92,12 @@
+ aarch64-*-freebsd*)	targ_emul=aarch64fbsd
+ 			targ_extra_emuls="aarch64fbsdb aarch64elf"
+ 			;;
++aarch64-*-netbsd*)	targ_emul=aarch64nbsd
++			targ_extra_emuls="aarch64nbsdb aarch64elf aarch64elfb"
++			;;
++aarch64_be-*-netbsd*)	targ_emul=aarch64nbsdb
++			targ_extra_emuls="aarch64nbsd aarch64elfb aarch64elf"
++			;;
+ aarch64-*-fuchsia* | aarch64-*-phoenix*)
+ 			targ_emul=aarch64elf
+ 			targ_extra_emuls="aarch64elfb armelf armelfb"
+--- a/ld/Makefile.am
++++ b/ld/Makefile.am
+@@ -468,3 +468,5 @@
+ 	eaarch64linuxb.c \
++	eaarch64nbsd.c \
++	eaarch64nbsdb.c \
+ 	eaarch64nto.c \
+ 	eaarch64pe.c \
+--- a/ld/Makefile.in
++++ b/ld/Makefile.in
+@@ -903,3 +903,5 @@
+ 	eaarch64linuxb.c \
++	eaarch64nbsd.c \
++	eaarch64nbsdb.c \
+ 	eaarch64nto.c \
+ 	eaarch64pe.c \
+@@ -1280,3 +1282,5 @@
+ @AMDEP_TRUE@@am__include@ @am__quote@./$(DEPDIR)/eaarch64linuxb.Po@am__quote@
++@AMDEP_TRUE@@am__include@ @am__quote@./$(DEPDIR)/eaarch64nbsd.Po@am__quote@
++@AMDEP_TRUE@@am__include@ @am__quote@./$(DEPDIR)/eaarch64nbsdb.Po@am__quote@
+ @AMDEP_TRUE@@am__include@ @am__quote@./$(DEPDIR)/eaarch64nto.Po@am__quote@
+ @AMDEP_TRUE@@am__include@ @am__quote@./$(DEPDIR)/eaarch64pe.Po@am__quote@
+--- /dev/null
++++ b/ld/emulparams/aarch64nbsd.sh
+@@ -0,0 +1,36 @@
++ARCH=aarch64
++MACHINE=
++NOP=0
++
++SCRIPT_NAME=elf
++ELFSIZE=64
++OUTPUT_FORMAT="elf64-littleaarch64"
++BIG_OUTPUT_FORMAT="elf64-bigaarch64"
++LITTLE_OUTPUT_FORMAT="elf64-littleaarch64"
++NO_REL_RELOCS=yes
++
++TEMPLATE_NAME=elf
++EXTRA_EM_FILE=aarch64elf
++
++GENERATE_SHLIB_SCRIPT=yes
++GENERATE_PIE_SCRIPT=yes
++
++MAXPAGESIZE="CONSTANT (MAXPAGESIZE)"
++COMMONPAGESIZE="CONSTANT (COMMONPAGESIZE)"
++SEPARATE_GOTPLT=24
++IREL_IN_PLT=
++
++TEXT_START_ADDR=0x200100000
++
++DATA_START_SYMBOLS='PROVIDE (__data_start = .);';
++
++NO_SMALL_DATA=yes
++
++OTHER_BSS_SYMBOLS='__bss_start__ = .;'
++OTHER_BSS_END_SYMBOLS='_bss_end__ = . ; __bss_end__ = . ;'
++OTHER_END_SYMBOLS='__end__ = . ;'
++
++OTHER_SECTIONS='.note.gnu.arm.ident 0 : { KEEP (*(.note.gnu.arm.ident)) }'
++ATTRS_SECTIONS='.ARM.attributes 0 : { KEEP (*(.ARM.attributes)) KEEP (*(.gnu.attributes)) }'
++# Ensure each PLT entry is aligned to a cache line.
++PLT=".plt          ${RELOCATING-0} : ALIGN(16) { *(.plt)${IREL_IN_PLT+ *(.iplt)} }"
+--- /dev/null
++++ b/ld/emulparams/aarch64nbsdb.sh
+@@ -0,0 +1,2 @@
++source_sh ${srcdir}/emulparams/aarch64nbsd.sh
++OUTPUT_FORMAT="elf64-bigaarch64"

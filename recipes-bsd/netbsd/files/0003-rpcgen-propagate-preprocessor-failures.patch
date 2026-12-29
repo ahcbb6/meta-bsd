@@ -1,0 +1,50 @@
+From: Alejandro Hernandez <alejandro@enedino.org>
+Subject: [PATCH] rpcgen: propagate preprocessor failures
+
+An exec or preprocessing failure currently produces an empty header and
+returns success. Reap the preprocessor children before committing output
+so failed generation cannot enter a target sysroot. Keep the existing
+atexit cleanup active on failure.
+
+Upstream-Status: Pending
+
+--- a/usr.bin/rpcgen/rpc_main.c
++++ b/usr.bin/rpcgen/rpc_main.c
+@@ -53,8 +53,12 @@
+ #include <sys/param.h>
+ #include <sys/file.h>
+ #include <sys/stat.h>
++#ifndef __MSDOS__
++#include <sys/wait.h>
++#endif
+ #include <ctype.h>
+ #include <err.h>
++#include <errno.h>
+ #include <stdio.h>
+ #include <stdlib.h>
+ #include <string.h>
+@@ -256,6 +260,24 @@
+ 		(void) fclose(fin);
+ 		(void) unlink(dos_cppfile);
+ 	}
++#else
++	{
++		int status;
++		pid_t child;
++
++		for (;;) {
++			child = wait(&status);
++			if (child == -1) {
++				if (errno == EINTR)
++					continue;
++				if (errno == ECHILD)
++					break;
++				err(EXIT_FAILURE, "wait");
++			}
++			if (!WIFEXITED(status) || WEXITSTATUS(status) != 0)
++				errx(EXIT_FAILURE, "C preprocessor failed");
++		}
++	}
+ #endif
+ 	docleanup = 0;
+ 	exit(nonfatalerrors);

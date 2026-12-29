@@ -1,0 +1,87 @@
+From: Alejandro Hernandez <alejandro@enedino.org>
+Subject: [PATCH] use literal formats when printing diagnostic text
+
+Pass messages and titles as data rather than format strings. This preserves
+literal percent characters and permits OE's format-security checks.
+
+Upstream-Status: Pending
+
+--- a/external/cddl/osnet/dist/cmd/zfs/zfs_main.c
++++ b/external/cddl/osnet/dist/cmd/zfs/zfs_main.c
+@@ -5192 +5192 @@
+-			(void) printf(*title_ptr++);
++			(void) printf("%s", *title_ptr++);
+@@ -5247 +5247 @@
+-					(void) printf(title);
++					(void) printf("%s", title);
+@@ -5308 +5308 @@
+-		(void) printf(dsname);
++		(void) printf("%s", dsname);
+--- a/external/gpl2/grep/dist/src/search.c
++++ b/external/gpl2/grep/dist/src/search.c
+@@ -91 +91 @@
+-  error (2, 0, mesg);
++  error (2, 0, "%s", mesg);
+@@ -130 +130 @@
+-	    error (2, 0, err);
++	    error (2, 0, "%s", err);
+@@ -139 +139 @@
+-	    error (2, 0, err);
++	    error (2, 0, "%s", err);
+@@ -142 +142 @@
+-	error (2, 0, err);
++	error (2, 0, "%s", err);
+@@ -217 +217 @@
+-	error (2, 0, err);
++	error (2, 0, "%s", err);
+@@ -300 +300 @@
+-	error (2, 0, err);
++	error (2, 0, "%s", err);
+@@ -492 +492 @@
+-	error (2, 0, err);
++	error (2, 0, "%s", err);
+@@ -500 +500 @@
+-    error (2, 0, err);
++    error (2, 0, "%s", err);
+@@ -655 +655 @@
+-    error (2, 0, ep);
++    error (2, 0, "%s", ep);
+@@ -659 +659 @@
+-    error (2, 0, ep);
++    error (2, 0, "%s", ep);
+--- a/external/gpl2/gettext/dist/gettext-tools/libgrep/m-fgrep.c
++++ b/external/gpl2/gettext/dist/gettext-tools/libgrep/m-fgrep.c
+@@ -58 +58 @@
+-	error (exit_failure, 0, err);
++	error (exit_failure, 0, "%s", err);
+@@ -66 +66 @@
+-    error (exit_failure, 0, err);
++    error (exit_failure, 0, "%s", err);
+--- a/external/gpl2/gettext/dist/gettext-tools/libgrep/m-regex.c
++++ b/external/gpl2/gettext/dist/gettext-tools/libgrep/m-regex.c
+@@ -76 +76 @@
+-  error (exit_failure, 0, mesg);
++  error (exit_failure, 0, "%s", mesg);
+@@ -102 +102 @@
+-	    error (exit_failure, 0, err);
++	    error (exit_failure, 0, "%s", err);
+@@ -111 +111 @@
+-	    error (exit_failure, 0, err);
++	    error (exit_failure, 0, "%s", err);
+@@ -114 +114 @@
+-	error (exit_failure, 0, err);
++	error (exit_failure, 0, "%s", err);
+@@ -164 +164 @@
+-	error (exit_failure, 0, err);
++	error (exit_failure, 0, "%s", err);
+@@ -250 +250 @@
+-	error (exit_failure, 0, err);
++	error (exit_failure, 0, "%s", err);
+--- a/external/gpl2/groff/dist/src/utils/hpftodit/hpftodit.cpp
++++ b/external/gpl2/groff/dist/src/utils/hpftodit/hpftodit.cpp
+@@ -875,3 +875,3 @@
+-	printf(hp_msl_to_ucode_name(charcode));
++	printf("%s", hp_msl_to_ucode_name(charcode));
+       else
+-	printf(unicode_to_ucode_name(charcode));
++	printf("%s", unicode_to_ucode_name(charcode));

@@ -16,3 +16,10 @@ do_install:append:libc-freebsd() {
 }
 
 RDEPENDS:${PN}:libc-freebsd = "freebsd-runtime freebsd-utilities freebsd-rc freebsd-dhclient"
+do_install:append:libc-netbsd() {
+    install -Dm0755 ${S}/bsd-network-rc ${D}${sysconfdir}/rc.d/bsd_network
+    sed -i 's/^# REQUIRE: netif routing$/# REQUIRE: network/' \
+        ${D}${sysconfdir}/rc.d/bsd_network
+}
+
+RDEPENDS:${PN}:libc-netbsd = "netbsd-runtime netbsd-rc netbsd-network"

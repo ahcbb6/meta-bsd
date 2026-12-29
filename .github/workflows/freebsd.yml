@@ -1,4 +1,4 @@
-name: FreeBSD images
+name: BSD images
 
 on:
   push:
@@ -19,29 +19,33 @@ permissions:
   contents: read
 
 concurrency:
-  group: freebsd-${{ github.workflow }}-${{ github.ref }}
+  group: bsd-${{ github.workflow }}-${{ github.ref }}
   cancel-in-progress: ${{ github.event_name == 'pull_request' }}
 
 jobs:
   build:
-    name: FreeBSD images (${{ matrix.machine }})
+    name: ${{ matrix.distro }} images (${{ matrix.machine }})
     runs-on: ubuntu-26.04
     strategy:
       fail-fast: false
       matrix:
+        distro: [freebsd, netbsd]
         machine: [qemux86-64, qemuarm64]
     defaults:
       run:
         shell: bash
     env:
       MACHINE: ${{ matrix.machine }}
-      CI_BUILD_DIR: ${{ github.workspace }}/builds/freebsd
+      CI_DISTRO: ${{ matrix.distro }}
+      CI_BUILD_DIR: ${{ github.workspace }}/builds/${{ matrix.distro }}
       CI_ARTIFACTS: ${{ github.workspace }}/artifacts
       CI_SSTATE: ${{ github.workspace }}/sstate-cache
       CI_SSTATE_MIRROR: ${{ github.workspace }}/sstate-mirror
       CI_DOWNLOADS: ${{ github.workspace }}/downloads
       CI_BRANCH: ${{ github.base_ref || github.ref_name }}
       CI_CACHE_BRANCH: ${{ (github.base_ref || github.ref_name) == 'main-next' && 'main' || (github.base_ref || github.ref_name) }}
+      # Keep existing FreeBSD caches; NetBSD gets an independent namespace.
+      CI_CACHE_PREFIX: ${{ matrix.distro == 'freebsd' && 'sstate-v2-ubuntu24' || 'sstate-v1-netbsd-ubuntu26' }}
       OE_BRANCH: master
 
     steps:
@@ -58,9 +62,9 @@ jobs:
         uses: actions/cache/restore@caa296126883cff596d87d8935842f9db880ef25 # v5
         with:
           path: ${{ env.CI_SSTATE }}
-          key: sstate-v2-ubuntu24-${{ matrix.machine }}-${{ env.CI_CACHE_BRANCH }}-run-${{ github.run_id }}-${{ github.run_attempt }}
+          key: ${{ env.CI_CACHE_PREFIX }}-${{ matrix.machine }}-${{ env.CI_CACHE_BRANCH }}-run-${{ github.run_id }}-${{ github.run_attempt }}
           restore-keys: |
-            sstate-v2-ubuntu24-${{ matrix.machine }}-${{ env.CI_CACHE_BRANCH }}-run-
+            ${{ env.CI_CACHE_PREFIX }}-${{ matrix.machine }}-${{ env.CI_CACHE_BRANCH }}-run-
 
       - name: Separate restored mirror from new sstate
         run: |
@@ -76,7 +80,7 @@ jobs:
             https://git.openembedded.org/bitbake bitbake
           mkdir -p "$CI_ARTIFACTS"
           {
-            printf 'Machine: %s\nUpstream branch: %s\n' "$MACHINE" "$OE_BRANCH"
+            printf 'Distribution: %s\nMachine: %s\nUpstream branch: %s\n' "$CI_DISTRO" "$MACHINE" "$OE_BRANCH"
             for repository in meta-bsd openembedded-core bitbake; do
               printf '%s: ' "$repository"
               git -C "$repository" rev-parse HEAD
@@ -92,7 +96,7 @@ jobs:
           bitbake-layers add-layer "$GITHUB_WORKSPACE/meta-bsd"
           cat >> conf/local.conf <<EOF
           MACHINE = "$MACHINE"
-          DISTRO = "freebsd"
+          DISTRO = "$CI_DISTRO"
           DL_DIR = "$CI_DOWNLOADS"
           SSTATE_DIR = "$CI_SSTATE"
           SSTATE_MIRRORS = "file://.* file://$CI_SSTATE_MIRROR/PATH"
@@ -114,23 +118,23 @@ jobs:
           PY
           bitbake-layers show-layers
 
-      - name: Build FreeBSD images
+      - name: Build BSD images
         id: build
         timeout-minutes: 330
         run: |
           source openembedded-core/oe-init-build-env "$CI_BUILD_DIR"
-          bitbake freebsd-image-full freebsd-image-base freebsd-image-minimal 2>&1 | tee "$CI_ARTIFACTS/bitbake.log"
+          bitbake "$CI_DISTRO-image-full" "$CI_DISTRO-image-base" "$CI_DISTRO-image-minimal" 2>&1 | tee "$CI_ARTIFACTS/bitbake.log"
 
       - name: Package images
         if: success()
-        run: python3 meta-bsd/CI/artifacts.py images "$CI_BUILD_DIR" "$CI_ARTIFACTS" "$MACHINE"
+        run: python3 meta-bsd/CI/artifacts.py images "$CI_BUILD_DIR" "$CI_ARTIFACTS" "$MACHINE" --distro "$CI_DISTRO"
 
       - name: Upload images
         if: success()
         uses: actions/upload-artifact@b7c566a772e6b6bfb58ed0dc250532a479d7789f # v6
         with:
-          name: freebsd-image-${{ matrix.machine }}
-          path: ${{ env.CI_ARTIFACTS }}/freebsd-image-*.tar.zst
+          name: ${{ matrix.distro }}-image-${{ matrix.machine }}
+          path: ${{ env.CI_ARTIFACTS }}/${{ matrix.distro }}-image-*.tar.zst
           if-no-files-found: error
           compression-level: 0
           retention-days: 1
@@ -145,7 +149,7 @@ jobs:
         if: ${{ always() && !cancelled() }}
         uses: actions/upload-artifact@b7c566a772e6b6bfb58ed0dc250532a479d7789f # v6
         with:
-          name: logs-${{ matrix.machine }}
+          name: logs-${{ matrix.distro }}-${{ matrix.machine }}
           path: |
             ${{ env.CI_ARTIFACTS }}/revisions.txt
             ${{ env.CI_ARTIFACTS }}/bitbake.log
@@ -164,4 +168,4 @@ jobs:
         uses: actions/cache/save@caa296126883cff596d87d8935842f9db880ef25 # v5
         with:
           path: ${{ env.CI_SSTATE }}
-          key: sstate-v2-ubuntu24-${{ matrix.machine }}-${{ env.CI_CACHE_BRANCH }}-run-${{ github.run_id }}-${{ github.run_attempt }}
+          key: ${{ env.CI_CACHE_PREFIX }}-${{ matrix.machine }}-${{ env.CI_CACHE_BRANCH }}-run-${{ github.run_id }}-${{ github.run_attempt }}

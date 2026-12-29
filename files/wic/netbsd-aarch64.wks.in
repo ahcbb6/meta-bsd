@@ -1,0 +1,3 @@
+part /boot --source bootimg-partition --ondisk sda --fstype=vfat --label EFI --active --align 1024 --size 16
+part / --source rawcopy --sourceparams="file=${IMGDEPLOYDIR}/${IMAGE_LINK_NAME}.ffs" --ondisk sda --part-type=49f48d5a-b10e-11dc-b99b-0019d1879648 --align 1024
+bootloader --ptable gpt

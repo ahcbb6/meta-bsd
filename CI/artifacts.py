@@ -16,14 +16,15 @@ def archive(root, destination, entries):
     )
 
 
-def images(build, output, machine):
+def images(build, output, machine, distro="freebsd"):
     deploy = build / "tmp/deploy/images" / machine
     entries = sorted(
         path for path in deploy.iterdir()
         if path.name.endswith((".wic", ".tar.zst", ".qemuboot.conf", ".manifest", ".wks", ".fd"))
-        or path.name in ("freebsd-kernel", "freebsd-pkgbase.json")
+        or path.name in (f"{distro}-kernel", f"{distro}-pkgbase.json", f"{distro}-syspkg.json")
     )
-    for image in ("freebsd-image-full", "freebsd-image-base", "freebsd-image-minimal"):
+    for profile in ("full", "base", "minimal"):
+        image = f"{distro}-image-{profile}"
         for suffix in (".wic", ".tar.zst", ".qemuboot.conf"):
             path = deploy / f"{image}-{machine}.rootfs{suffix}"
             if not path.is_file():
@@ -31,7 +32,7 @@ def images(build, output, machine):
     if machine == "qemuarm64" and not (deploy / "edk2-aarch64-code.fd").is_file():
         raise RuntimeError("Missing ARM64 UEFI firmware")
     output.mkdir(parents=True, exist_ok=True)
-    archive(deploy, output / f"freebsd-image-{machine}.tar.zst", entries)
+    archive(deploy, output / f"{distro}-image-{machine}.tar.zst", entries)
 
 
 def logs(build, output):
@@ -83,12 +84,14 @@ def main():
         subparser.add_argument("build", type=Path)
         subparser.add_argument("output", type=Path)
         subparser.add_argument("machine", choices=("qemux86-64", "qemuarm64"))
+        if command == "images":
+            subparser.add_argument("--distro", choices=("freebsd", "netbsd"), default="freebsd")
     sstate_parser = subparsers.add_parser("sstate")
     sstate_parser.add_argument("root", type=Path)
     sstate_parser.add_argument("mirror", type=Path)
     args = parser.parse_args()
     if args.command == "images":
-        images(args.build.resolve(), args.output.resolve(), args.machine)
+        images(args.build.resolve(), args.output.resolve(), args.machine, args.distro)
     elif args.command == "logs":
         logs(args.build.resolve(), args.output.resolve())
     else:

@@ -8,13 +8,13 @@ export PATH
 ifconfig lo0 inet 127.0.0.1 up
 for interface in $(ifconfig -l); do
     case "$interface" in
-        vtnet*) ;;
+        vioif*|vtnet*) ;;
         *) continue ;;
     esac
     details=$(ifconfig "$interface")
     mac=$(printf '%s\n' "$details" | while read -r key value rest; do
         case "$key" in
-            ether) printf '%s\n' "$value"; break ;;
+            address:|ether) printf '%s\n' "$value"; break ;;
         esac
     done)
     case "$mac" in
@@ -29,9 +29,16 @@ for interface in $(ifconfig -l); do
             ifconfig "$interface" inet "192.168.7.$client" netmask 255.255.255.0 up
             route add default "$gateway"
             printf 'nameserver %s\n' '@TAP_NAMESERVER@' > /etc/resolv.conf
+            if [ "$(uname -s)" = NetBSD ]; then
+                ifconfig -w 30
+            fi
             ;;
         *)
-            dhclient "$interface"
+            case "$(uname -s)" in
+                NetBSD) dhcpcd -4 -w -t 30 "$interface" ;;
+                FreeBSD) dhclient "$interface" ;;
+                *) echo "Unsupported BSD DHCP client" >&2; exit 1 ;;
+            esac
             ;;
     esac
 done

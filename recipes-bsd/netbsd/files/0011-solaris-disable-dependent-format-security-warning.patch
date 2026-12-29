@@ -1,0 +1,21 @@
+From: Alejandro Hernandez <alejandro@enedino.org>
+Subject: [PATCH] solaris: disable dependent warning with format checking
+
+The Solaris compatibility code already disables format checking. Also disable
+the dependent format-security diagnostic, which otherwise errors when an
+external compiler command enables it while this makefile disables -Wformat.
+Other components retain the external compiler's format-security policy.
+
+Upstream-Status: Pending
+
+--- a/sys/modules/solaris/Makefile.solmod
++++ b/sys/modules/solaris/Makefile.solmod
+@@ -79,7 +79,7 @@
+ CWARNFLAGS+=	-Wno-switch
+ CWARNFLAGS+=	-Wno-strict-prototypes
+ CWARNFLAGS+=	-Wno-missing-prototypes
+-CWARNFLAGS+=	-Wno-format
++CWARNFLAGS+=	-Wno-format -Wno-format-security
+ 
+ CPPFLAGS+=	-I${ZFSDIR}/sys
+ CPPFLAGS+=	-I${ZFSDIR}/dist/common/acl

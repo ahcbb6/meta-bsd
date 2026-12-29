@@ -1,0 +1,24 @@
+From: Alejandro Hernandez <alejandro@enedino.org>
+Subject: [PATCH] mdsetimage: enable the native ELF64 backend on aarch64
+
+The non-BFD implementation selects its executable formats in the
+architecture makefile. aarch64 has its own MACHINE_CPU value, so it
+does not match the arm case and otherwise only enables a.out.
+
+Enable the ELF backends used by the other 64-bit architectures so the
+installed utility can operate on native aarch64 kernels.
+
+Upstream-Status: Pending
+
+--- a/usr.sbin/mdsetimage/Makefile
++++ b/usr.sbin/mdsetimage/Makefile
+@@ -28,7 +28,8 @@
+ CPPFLAGS+=-DNLIST_COFF
+ CPPFLAGS+=-DNLIST_ELF32
+ .elif   ${MACHINE_ARCH} == "sparc" || ${MACHINE_ARCH} == "sparc64"  || \
+-	${MACHINE_ARCH} == "x86_64"
++	${MACHINE_ARCH} == "x86_64" || \
++	${MACHINE_CPU} == "aarch64"
+ CPPFLAGS+=-DNLIST_ELF64
+ CPPFLAGS+=-DNLIST_ELF32
+ CPPFLAGS+=-DNLIST_AOUT

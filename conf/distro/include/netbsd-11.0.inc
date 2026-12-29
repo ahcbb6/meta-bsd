@@ -1,0 +1,2 @@
+NETBSD_BRANCH = "netbsd-11"
+NETBSD_SRCREV = "a6bf1d010cb3a70cc71b8f14db2d9f2ffd148774"

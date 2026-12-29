@@ -1,0 +1,26 @@
+From: Alejandro Hernandez <alejandro@enedino.org>
+Subject: [PATCH] sets: reset the architecture-list prefix for each lookup
+
+OpenEmbedded exports prefix=/usr. The architecture-list helper only
+assigns its prefix when a module or rescue prefix is requested, leaving
+that environment value active for ordinary architecture lists. This
+silently omits ad.aarch64 and its installed bootloader and utilities.
+
+Always derive the prefix from the current argument. This also prevents
+a previous module or rescue lookup from affecting subsequent lookups.
+
+Upstream-Status: Pending
+
+--- a/distrib/sets/sets.subr
++++ b/distrib/sets/sets.subr
+@@ -757,9 +757,7 @@
+ 
+ list_set_lists_common_ad()
+ {
+-	setdir=$setsdir/lists/$1; _prefix=$2
+-
+-	[ -n "$_prefix" ] && prefix="$_prefix".
++	setdir=$setsdir/lists/$1; prefix=${2:+$2.}
+ 
+ 	# Prefer a <prefix>.ad.${MACHINE_ARCH} over a
+ 	# <prefix>.ad.${MACHINE_CPU}, since the arch-

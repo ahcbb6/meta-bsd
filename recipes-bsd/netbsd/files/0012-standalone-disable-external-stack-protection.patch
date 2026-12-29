@@ -1,0 +1,22 @@
+From: Alejandro Hernandez <alejandro@enedino.org>
+Subject: [PATCH] mk: enforce disabled stack protection for standalone code
+
+NOSSP and the boot-block directory suppress NetBSD's stack-protector flags,
+but an external compiler command can already enable them. Explicitly turn
+off stack protection and fortification in those freestanding contexts,
+where libc's checking routines are unavailable.
+
+Upstream-Status: Pending
+
+--- a/share/mk/bsd.sys.mk
++++ b/share/mk/bsd.sys.mk
+@@ -203,6 +203,9 @@
+ COPTS+=	${${ACTIVE_CC} == "clang":? --param ssp-buffer-size=1 :}
+ COPTS+=	${${ACTIVE_CC} == "gcc":? --param ssp-buffer-size=1 :}
+ .   endif
++.elif defined(NOSSP) || ${BINDIR:Ux} == "/usr/mdec"
++COPTS+=	-fno-stack-protector
++CPPFLAGS+=	-U_FORTIFY_SOURCE
+ .endif
+ 
+ .if ${MKSOFTFLOAT:Uno} != "no"

@@ -1,0 +1,28 @@
+From: Alejandro Hernandez <alejandro@enedino.org>
+Subject: [PATCH] dbsym: allow linking against installed host BFD libraries
+
+Use OE's binutils-native instead of building another copy of binutils
+inside NetBSD. Keep NetBSD's default build-tree paths when no overrides
+are supplied.
+
+Upstream-Status: Pending
+Signed-off-by: Alejandro Hernandez <alejandro@enedino.org>
+
+--- a/external/gpl3/binutils/usr.sbin/bfd.mk
++++ b/external/gpl3/binutils/usr.sbin/bfd.mk
+@@ -10,9 +10,11 @@
+ .else
++BFD_LIBDIR?=	${BFDDIR}/.libs
++SFRAME_LIBDIR?=	${SFRAMEDIR}/.libs
+ CPPFLAGS+=	-I${BFDDIR}
+-DPADD+=		${BFDDIR}/.libs/libbfd.a
+-LDADD+=		-L${BFDDIR}/.libs -lbfd
+-DPADD+=		${SFRAMEDIR}/.libs/libsframe.a
+-LDADD+=		-L${SFRAMEDIR}/.libs -lsframe
++DPADD+=		${BFD_LIBDIR}/libbfd.a
++LDADD+=		-L${BFD_LIBDIR} -lbfd
++DPADD+=		${SFRAME_LIBDIR}/libsframe.a
++LDADD+=		-L${SFRAME_LIBDIR} -lsframe
+ DPADD+=		${IBERTYDIR}/libiberty.a
+ LDADD+=		-L${IBERTYDIR} -liberty
+ .endif

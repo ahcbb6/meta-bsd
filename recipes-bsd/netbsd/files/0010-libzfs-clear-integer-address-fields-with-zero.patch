@@ -1,0 +1,23 @@
+From: Alejandro Hernandez <alejandro@enedino.org>
+Subject: [PATCH] libzfs: clear integer address fields with zero
+
+The ioctl ABI stores these addresses as uint64_t, not pointers. Use an
+integer zero after freeing them so modern C compilers accept the assignments.
+
+Upstream-Status: Pending
+
+--- a/external/cddl/osnet/dist/lib/libzfs/common/libzfs_util.c
++++ b/external/cddl/osnet/dist/lib/libzfs/common/libzfs_util.c
+@@ -847,9 +847,9 @@
+ 	free((void *)(uintptr_t)zc->zc_nvlist_conf);
+ 	free((void *)(uintptr_t)zc->zc_nvlist_src);
+ 	free((void *)(uintptr_t)zc->zc_nvlist_dst);
+-	zc->zc_nvlist_conf = NULL;
+-	zc->zc_nvlist_src = NULL;
+-	zc->zc_nvlist_dst = NULL;
++	zc->zc_nvlist_conf = 0;
++	zc->zc_nvlist_src = 0;
++	zc->zc_nvlist_dst = 0;
+ }
+ 
+ static int

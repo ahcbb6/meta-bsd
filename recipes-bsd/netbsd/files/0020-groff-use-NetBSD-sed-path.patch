@@ -1,0 +1,16 @@
+From: Alejandro Hernandez <alejandro@enedino.org>
+Subject: [PATCH] groff: use NetBSD's sed path in the installed font helper
+
+NetBSD installs sed in /usr/bin, not /bin. The helper is shipped as
+groff_font/devps/symbol and must name the installed interpreter.
+
+Upstream-Status: Pending
+
+--- a/external/gpl2/groff/dist/font/devps/generate/symbol.sed
++++ b/external/gpl2/groff/dist/font/devps/generate/symbol.sed
+@@ -1,4 +1,4 @@
+-#! /bin/sed -f
++#! /usr/bin/sed -f
+ # Tweak the AFM file for the Symbol font.
+ /^C .*[ ;]N bracketlefttp[ ;]/bx
+ /^C .*[ ;]N bracketleftex[ ;]/bx

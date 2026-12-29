@@ -1,0 +1,31 @@
+From: Alejandro Hernandez <alejandro@enedino.org>
+Subject: [PATCH] efiboot: remove unused PHDR segment from intermediate ELF
+
+The explicit PT_PHDR is not covered by a PT_LOAD segment. GNU ld rejects
+this layout and, with --noinhibit-exec, leaves an ELF file that objcopy
+cannot read. EFI consumes the PE image produced by objcopy, not the ELF
+program headers, so omit the unused PT_PHDR without changing the section
+addresses or the load segment.
+
+Upstream-Status: Pending
+
+--- a/sys/arch/i386/stand/efiboot/bootia32/ldscript
++++ b/sys/arch/i386/stand/efiboot/bootia32/ldscript
+@@ -6,7 +6,6 @@
+ PHDRS
+ {
+   text PT_LOAD;
+-  headers PT_PHDR FILEHDR PHDRS;
+ }
+ 
+ SECTIONS
+--- a/sys/arch/i386/stand/efiboot/bootx64/ldscript
++++ b/sys/arch/i386/stand/efiboot/bootx64/ldscript
+@@ -7,7 +7,6 @@
+ PHDRS
+ {
+   text PT_LOAD;
+-  headers PT_PHDR FILEHDR PHDRS;
+ }
+ 
+ SECTIONS

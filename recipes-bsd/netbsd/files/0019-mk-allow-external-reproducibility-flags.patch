@@ -1,0 +1,28 @@
+From: Alejandro Hernandez <alejandro@enedino.org>
+Subject: [PATCH] mk: allow externally supplied reproducibility flags
+
+OE supplies standard GCC prefix maps in CFLAGS and CXXFLAGS. Allow an
+explicit REPROFLAGS value, including an empty value, to replace the
+NetBSD-patched compiler's default mapping options without disabling
+MKREPRO for version strings and other generated build metadata.
+
+Upstream-Status: Inappropriate [OE-managed toolchain integration]
+
+--- a/share/mk/bsd.sys.mk
++++ b/share/mk/bsd.sys.mk
+@@ -16,6 +16,7 @@
+ 
+ # XXX: LLVM does not support -iremap and -fdebug-*
+ .if ${MKREPRO:Uno} == "yes" && ${MKLLVM:Uno} != "yes"
++.if !defined(REPROFLAGS)
+ .export NETBSDSRCDIR DESTDIR X11SRCDIR
+ 
+ .if !empty(DESTDIR)
+@@ -51,6 +52,7 @@
+ REPROFLAGS+=	-fdebug-regex-map='/usr/src/(.*)/obj\..*=/usr/obj/\1'
+ REPROFLAGS+=	-fdebug-regex-map='/usr/src/(.*)/obj\..*/(.*)=/usr/obj/\1/\2'
+ 
++.endif
+ CFLAGS+=	${REPROFLAGS}
+ CXXFLAGS+=	${REPROFLAGS}
+ .endif

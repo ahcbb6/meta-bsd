@@ -1,0 +1,20 @@
+From: Alejandro Hernandez <alejandro@enedino.org>
+Subject: [PATCH] make: allow overriding the bootstrap system mk path
+
+The native tool is staged into other recipe sysroots. Do not retain the
+original source directory as its default makefile search path. Consumers
+select their own pinned source tree explicitly with -m.
+
+Upstream-Status: Inappropriate [OpenEmbedded native tool relocation]
+
+--- a/tools/make/buildmake.sh.in
++++ b/tools/make/buildmake.sh.in
+@@ -26,7 +26,7 @@
+ for f in $MKSRCDIR/*.c; do
+ 	docmd "compile " "$f" @CC@ @CPPFLAGS@ @DEFS@ @CFLAGS@ @NOWARNFLAGS@ \
+-		-D_PATH_DEFSYSPATH=\"${NETBSDSRCDIR}/share/mk\" -c "$f"
++		-D_PATH_DEFSYSPATH=\"${NETBSD_MAKE_SYSPATH:-${NETBSDSRCDIR}/share/mk}\" -c "$f"
+ done
+ 
+ docmd "   link " "${_TOOL_PREFIX:-nb}make" \
+ 	@CC@ -o ${_TOOL_PREFIX:-nb}make *.o @LDFLAGS@ @LIBS@

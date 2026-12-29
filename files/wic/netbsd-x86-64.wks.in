@@ -1,0 +1,5 @@
+# short-description: NetBSD x86-64 BIOS disk with an FFS root
+# The primary FFS boot block is installed before rawcopy; the NetBSD disklabel
+# and MBR boot code are installed after Wic has laid out the partition table.
+part / --source rawcopy --sourceparams="file=${IMGDEPLOYDIR}/${IMAGE_LINK_NAME}.ffs" --ondisk sda --active --align 1024 --system-id 0xa9
+bootloader --ptable msdos

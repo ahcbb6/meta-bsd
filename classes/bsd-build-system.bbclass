@@ -3,6 +3,9 @@ EXEWRAPPER_ENABLED:class-target = False
 
 BSD_CMAKE_SYSTEM_NAME:freebsd = "FreeBSD"
 BSD_CMAKE_SYSTEM_VERSION:freebsd = "${FREEBSD_VERSION}"
+BSD_CMAKE_SYSTEM_NAME:netbsd = "NetBSD"
+BSD_CMAKE_SYSTEM_VERSION:netbsd = "${NETBSD_VERSION}"
+EXTRA_OECMAKE:append:class-target:netbsd = " -DCMAKE_INSTALL_MANDIR:PATH=${@os.path.relpath(d.getVar('mandir'), d.getVar('prefix'))}"
 
 # Clang does not implement GCC's --print-sysroot used by Libtool's autodetection.
 oe_runconf:prepend:class-target() {

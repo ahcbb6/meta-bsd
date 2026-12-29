@@ -1,0 +1,1 @@
+require binutils-netbsd.inc

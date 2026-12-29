@@ -1,0 +1,34 @@
+From: Alejandro Hernandez <alejandro@enedino.org>
+Subject: [PATCH] libkern: honor NOGCCERROR for external compilers
+
+The standalone library adds -Werror unconditionally, unlike bsd.sys.mk.
+Honor the same opt-out when building with a newer external compiler.
+
+Upstream-Status: Pending
+
+--- a/lib/libkern/Makefile
++++ b/lib/libkern/Makefile
+@@ -16,7 +16,9 @@
+ COPTS+=	-ffreestanding
+ COPTS+=	-fno-stack-protector
+ COPTS+=	-fno-unwind-tables
++.if !defined(NOGCCERROR)
+ CWARNFLAGS+= -Werror
++.endif
+ CWARNFLAGS+= -Wall -Wmissing-prototypes -Wstrict-prototypes -Wpointer-arith
+ CPPFLAGS+= -D_KERNTYPES
+ 
+--- a/sys/arch/amd64/stand/prekern/Makefile
++++ b/sys/arch/amd64/stand/prekern/Makefile
+@@ -26,7 +26,10 @@
+ .include <bsd.klinks.mk>
+ 
+ CPPFLAGS+=	-DKERNEL -D__x86_64__
+-CFLAGS+=	-Wall -Werror -Wstrict-prototypes
++CFLAGS+=	-Wall -Wstrict-prototypes
++.if !defined(NOGCCERROR)
++CFLAGS+=	-Werror
++.endif
+ CFLAGS+=	-mno-red-zone -mno-mmx -mno-sse -mno-avx -ffreestanding
+ STRIPFLAG=
+ LINKFLAGS=	-X -z max-page-size=0x100000 -Ttext 0x100000 \

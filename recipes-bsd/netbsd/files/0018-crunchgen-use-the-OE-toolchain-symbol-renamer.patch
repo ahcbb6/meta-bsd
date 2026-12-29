@@ -1,0 +1,38 @@
+From: Alejandro Hernandez <alejandro@enedino.org>
+Subject: [PATCH] crunchgen: use the OE toolchain's symbol renamer
+
+TOOLCHAIN_MISSING disables NetBSD's bundled compiler build in OE; it does
+not indicate an old compiler or binutils. Both our host crunchgen and the
+installed target tool must generate the modern objcopy-based rules.
+The legacy mode omits the per-program directory rules required by rescue.
+
+Upstream-Status: Inappropriate [OE-managed toolchain integration]
+
+--- a/usr.bin/crunch/crunchgen/Makefile
++++ b/usr.bin/crunch/crunchgen/Makefile
+@@ -11,23 +11,13 @@
+ 
+ .include <bsd.prog.mk>
+ 
++CPPFLAGS+=	-DNEW_TOOLCHAIN
++
+ .ifndef HOSTPROG
+ 
+ LDADD+=-lutil
+ DPADD+=${LIBUTIL}
+ 
+-# Native tool -- key only off TOOLCHAIN_MISSING
+-.if ${TOOLCHAIN_MISSING} == "no"
+-CPPFLAGS+=	-DNEW_TOOLCHAIN
+-.endif
+-
+ COPTS.crunchgen.c+=	${CC_WNO_FORMAT_TRUNCATION}
+ 
+-.else
+-
+-# Host tool -- We can also pay attention to EXTERNAL_TOOLCHAIN.
+-.if ${TOOLCHAIN_MISSING} == "no" || defined(EXTERNAL_TOOLCHAIN)
+-CPPFLAGS+=	-DNEW_TOOLCHAIN
+-.endif
+-
+ .endif	# ! HOSTPROG

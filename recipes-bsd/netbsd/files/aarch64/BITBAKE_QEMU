@@ -1,0 +1,4 @@
+include "arch/evbarm/conf/GENERIC64"
+
+makeoptions DEBUG=""
+options SEMAPHORE

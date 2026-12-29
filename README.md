@@ -1,10 +1,9 @@
 # meta-bsd
 BSD distribution layer compatible with the Yocto Project/OpenEmbedded.
 
-The initial supported distribution is FreeBSD, with its native kernel, userspace
-and rc init system. Following upstream FreeBSD's use of Clang/LLVM, the FreeBSD
-kernel and userspace are built using the Clang/LLVM toolchain provided by
-BitBake.
+FreeBSD and NetBSD use their native kernels, userspace and rc init systems.
+FreeBSD is built with BitBake-provided Clang/LLVM; NetBSD uses BitBake's
+GCC/binutils cross toolchain.
 
 Currently supported BSPs:
 - qemux86-64
@@ -14,9 +13,10 @@ Currently supported BSPs:
 
 | Branch | GitHub Actions |
 | --- | --- |
-| `main` | [![FreeBSD images - main](https://github.com/ahcbb6/meta-bsd/actions/workflows/freebsd.yml/badge.svg?branch=main)](https://github.com/ahcbb6/meta-bsd/actions/workflows/freebsd.yml?query=branch%3Amain) |
+| `main` | [![BSD images - main](https://github.com/ahcbb6/meta-bsd/actions/workflows/freebsd.yml/badge.svg?branch=main)](https://github.com/ahcbb6/meta-bsd/actions/workflows/freebsd.yml?query=branch%3Amain) |
 
-Each badge shows the combined workflow status for `qemux86-64` and `qemuarm64`.
+Github Actions flow  covers FreeBSD and NetBSD on both `qemux86-64` and `qemuarm64`.
+builds full/base/minimal images and uploads images and diagnostics.
 
 ## Dependencies
 
@@ -28,17 +28,13 @@ This layer depends on:
      URI: https://git.openembedded.org/openembedded-core
      branch: master
 
-Keep both dependencies up to date together. The layer uses BitBake's typed
-boolean syntax (for example, `INHIBIT_DEFAULT_DEPS = True`), which requires
-a recent `master` checkout.
-
 ## License
 
 This layer has an MIT license (see [LICENSE](LICENSE)). FreeBSD and the other
 components fetched during the build retain their own licenses, as declared in
 their recipes.
 
-## FreeBSD build setup
+## FreeBSD
 
 1. Clone the required repositories into the same directory:
 
@@ -139,3 +135,45 @@ are installed. Bash is available as `bash`, and BusyBox provides `ash` and a
 portable subset of its utilities (default OE config is overriden to avoid
 Linux specific tools). Some FreeBSD native tools are kept to allow startup
 compatibility even after installing an alternative.
+
+## NetBSD
+
+NetBSD 11 supports `qemux86-64` and `qemuarm64`. It uses native NetBSD make
+targets, not `build.sh` or a separately downloaded toolchain.
+
+After cloning the dependencies as described below, initialize a separate build:
+
+```bash
+source openembedded-core/oe-init-build-env builds/netbsd
+bitbake-layers add-layer ../../meta-bsd
+```
+
+Set the distribution and machine in `conf/local.conf`:
+
+```bitbake
+DISTRO = "netbsd"
+MACHINE = "qemux86-64"
+```
+
+Use `MACHINE = "qemuarm64"` for ARM64, then build and boot:
+
+```bash
+bitbake netbsd-image-full netbsd-image-base netbsd-image-minimal
+runqemu netbsd-image-minimal nographic slirp
+```
+
+Log in as `root` without a password. These are development images, not hardened
+production configurations. Native rc initializes a memory-backed `/dev`,
+writable FFS and wired DHCP/DNS. Optional services such as SSH, cron and syslog
+are disabled by default.
+
+- `netbsd-image-minimal`: essential console/PAM login, filesystem tools and networking.
+- `netbsd-image-base`: minimal plus additional system/network utilities, rescue and terminfo.
+- `netbsd-image-full`: base plus the remaining configured world runtime packages.
+
+All profiles share the same userspace build and kernel; minimal reduces the
+installed package selection, not compilation.
+
+`netbsd-system` builds world and adapts upstream syspkg file lists to OE packages.
+Headers, bootstrap libraries, the GCC runtime, kernel and bootloader retain
+separate recipes.

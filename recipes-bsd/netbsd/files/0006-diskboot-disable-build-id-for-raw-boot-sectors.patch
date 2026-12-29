@@ -1,0 +1,30 @@
+From: Alejandro Hernandez <alejandro@enedino.org>
+Subject: [PATCH] diskboot: disable build IDs for raw boot sectors
+
+As with cdboot, ELF notes have no place in raw BIOS boot code. OE's
+compiler enables build IDs by default; omit them for the disk boot blocks.
+
+Upstream-Status: Inappropriate [OE-specific compiler defaults]
+
+--- a/sys/arch/i386/stand/bootxx/Makefile.bootxx
++++ b/sys/arch/i386/stand/bootxx/Makefile.bootxx
+@@ -40,7 +40,7 @@
+ 
+ .PATH:	${.CURDIR}/.. ${.CURDIR}/../../lib
+ 
+-LDFLAGS+= -nostdlib -Wl,-N -Wl,-e,start
++LDFLAGS+= -nostdlib -Wl,-N -Wl,-e,start -Wl,--build-id=none
+ CPPFLAGS+= -DBOOTXX
+ # CPPFLAGS+= -D__daddr_t=int32_t
+ CPPFLAGS+= -I ${.CURDIR}/../../lib -I ${.OBJDIR}
+--- a/sys/arch/i386/stand/mbr/Makefile.mbr
++++ b/sys/arch/i386/stand/mbr/Makefile.mbr
+@@ -28,7 +28,7 @@
+ 
+ .PATH:		${.CURDIR}/..
+ 
+-LDFLAGS+=	-nostdlib -Wl,-e,start
++LDFLAGS+=	-nostdlib -Wl,-e,start -Wl,--build-id=none
+ CPPFLAGS+=	-I. -I${.CURDIR}/../../lib -I${S}
+ 
+ .if ${MACHINE_ARCH} == "x86_64"

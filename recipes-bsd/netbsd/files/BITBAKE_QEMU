@@ -1,0 +1,39 @@
+include "arch/amd64/conf/std.amd64"
+
+maxusers 16
+options INCLUDE_CONFIG_FILE
+options RTC_OFFSET=0
+options SEMAPHORE
+options INET
+options INET6
+options CONSDEVNAME="\"com\"",CONADDR=0x3f8,CONSPEED=115200
+options CONS_OVERRIDE
+
+file-system CD9660
+file-system FFS
+file-system TMPFS
+file-system PTYFS
+config netbsd root on ? type ?
+
+acpi0 at mainbus0
+attimer* at acpi?
+pci* at mainbus? bus ?
+pchb* at pci? dev ? function ?
+pcib* at pci? dev ? function ?
+isa0 at mainbus?
+isa0 at pcib?
+attimer0 at isa?
+# Keep tty00 on COM1 when runqemu also supplies a second UART.
+com0 at isa? port 0x3f8 irq 4
+piixide* at pci? dev ? function ?
+ahcisata* at pci? dev ? function ?
+atabus* at ata?
+wd* at atabus? drive ? flags 0x0000
+atapibus* at atapi?
+cd* at atapibus? drive ? flags 0x0000
+
+virtio* at pci? dev ? function ?
+vioif* at virtio?
+pseudo-device loop
+pseudo-device bpfilter
+pseudo-device pty

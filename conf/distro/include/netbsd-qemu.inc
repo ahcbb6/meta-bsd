@@ -1,0 +1,13 @@
+NETBSD_MACHINE = "amd64"
+NETBSD_MACHINE_ARCH = "x86_64"
+NETBSD_MACHINE:aarch64 = "evbarm"
+NETBSD_MACHINE_ARCH:aarch64 = "aarch64"
+
+KERNEL_IMAGETYPE:qemux86-64 = "netbsd-kernel"
+KERNEL_IMAGETYPE:qemuarm64 = "netbsd-kernel"
+SERIAL_CONSOLES:qemux86-64 = "115200;tty00"
+SERIAL_CONSOLES:qemuarm64 = "115200;plcom0"
+MACHINE_ESSENTIAL_EXTRA_RDEPENDS:remove:qemux86-64 = "v86d tar"
+MACHINE_ESSENTIAL_EXTRA_RDEPENDS:remove:qemuarm64 = "tar"
+MACHINE_EXTRA_RRECOMMENDS:remove:qemux86-64 = "kernel-module-snd-ens1370 kernel-module-snd-rawmidi"
+QB_TAP_NAMESERVER ?= "8.8.8.8"

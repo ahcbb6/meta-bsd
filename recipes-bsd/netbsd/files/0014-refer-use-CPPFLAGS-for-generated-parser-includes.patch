@@ -1,0 +1,20 @@
+From: Alejandro Hernandez <alejandro@enedino.org>
+Subject: [PATCH] refer: use CPPFLAGS for generated parser includes
+
+The generated C++ parser includes refer.h from the source directory.
+Put the include directory in CPPFLAGS so C++ compilation and dependency
+generation both see it when external CXXFLAGS are supplied.
+
+Upstream-Status: Pending
+
+--- a/external/gpl2/groff/bin/refer/Makefile
++++ b/external/gpl2/groff/bin/refer/Makefile
+@@ -10,7 +10,7 @@
+ 
+ PROG_CXX=	refer
+ SRCS=		label.cpp command.cpp ref.cpp refer.cpp token.cpp
+-CFLAGS+=	-I${DIST_DIR}
++CPPFLAGS+=	-I${DIST_DIR}
+ DPADD+=		${LIBBIB}
+ LDADD+=		${LIBBIB}
+ CLEANFILES+=	${MAN}
