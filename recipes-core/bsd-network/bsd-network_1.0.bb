@@ -4,7 +4,7 @@ LIC_FILES_CHKSUM = "file://${COMMON_LICENSE_DIR}/MIT;md5=0835ade698e0bcf8506ecda
 SRC_URI = "file://bsd-network file://bsd-network-rc"
 S = "${UNPACKDIR}"
 PACKAGE_ARCH = "${MACHINE_ARCH}"
-INHIBIT_DEFAULT_DEPS = "1"
+INHIBIT_DEFAULT_DEPS = True
 
 do_install() {
     install -Dm0755 ${S}/bsd-network ${D}${sbindir}/bsd-network
@@ -15,4 +15,4 @@ do_install:append:libc-freebsd() {
     install -Dm0755 ${S}/bsd-network-rc ${D}${sysconfdir}/rc.d/bsd_network
 }
 
-RDEPENDS:${PN}:libc-freebsd = "freebsd-base"
+RDEPENDS:${PN}:libc-freebsd = "freebsd-runtime freebsd-utilities freebsd-rc freebsd-dhclient"

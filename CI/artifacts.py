@@ -21,11 +21,13 @@ def images(build, output, machine):
     entries = sorted(
         path for path in deploy.iterdir()
         if path.name.endswith((".wic", ".tar.zst", ".qemuboot.conf", ".manifest", ".wks", ".fd"))
-        or path.name == "freebsd-kernel"
+        or path.name in ("freebsd-kernel", "freebsd-pkgbase.json")
     )
-    for suffix in (".wic", ".qemuboot.conf"):
-        if not any(path.name.endswith(suffix) and path.is_file() for path in entries):
-            raise RuntimeError(f"Missing {suffix} artifact in {deploy}")
+    for image in ("freebsd-image-full", "freebsd-image-base", "freebsd-image-minimal"):
+        for suffix in (".wic", ".tar.zst", ".qemuboot.conf"):
+            path = deploy / f"{image}-{machine}.rootfs{suffix}"
+            if not path.is_file():
+                raise RuntimeError(f"Missing image artifact: {path}")
     if machine == "qemuarm64" and not (deploy / "edk2-aarch64-code.fd").is_file():
         raise RuntimeError("Missing ARM64 UEFI firmware")
     output.mkdir(parents=True, exist_ok=True)

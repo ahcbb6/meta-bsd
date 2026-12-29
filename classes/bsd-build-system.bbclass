@@ -1,5 +1,5 @@
 # Linux user-mode QEMU cannot execute BSD binaries.
-EXEWRAPPER_ENABLED:class-target = "False"
+EXEWRAPPER_ENABLED:class-target = False
 
 BSD_CMAKE_SYSTEM_NAME:freebsd = "FreeBSD"
 BSD_CMAKE_SYSTEM_VERSION:freebsd = "${FREEBSD_VERSION}"

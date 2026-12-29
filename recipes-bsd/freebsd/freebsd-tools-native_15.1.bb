@@ -7,7 +7,7 @@ require freebsd-src.inc
 SRC_URI += "file://src.conf"
 inherit freebsd-make native
 
-do_configure[noexec] = "1"
+do_configure[noexec] = True
 do_compile() {
     freebsd_make _worldtmp
     freebsd_make _legacy

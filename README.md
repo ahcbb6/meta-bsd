@@ -20,6 +20,10 @@ This layer depends on:
      URI: https://git.openembedded.org/openembedded-core
      branch: master
 
+Keep both dependencies up to date together. The layer uses BitBake's typed
+boolean syntax (for example, `INHIBIT_DEFAULT_DEPS = True`), which requires
+a recent `master` checkout.
+
 ## License
 
 This layer has an MIT license (see [LICENSE](LICENSE)). FreeBSD and the other
@@ -43,9 +47,6 @@ source openembedded-core/oe-init-build-env builds/freebsd
 bitbake-layers add-layer ../../meta-bsd
 ```
 
-The environment setup changes the current directory to `builds/freebsd`.
-Run the remaining commands from that directory.
-
 3. Set the distribution and machine in `conf/local.conf`, replacing any existing
    assignments for these variables:
 
@@ -61,7 +62,11 @@ For ARM64, use `MACHINE = "qemuarm64"` instead.
 4. Build the image:
 
 ```bash
-bitbake freebsd-image
+bitbake freebsd-image-full
+```
+or
+```bash
+bitbake freebsd-image-minimal
 ```
 
 The image includes the FreeBSD base system, kernel, bootloader and network
@@ -72,7 +77,7 @@ The ARM64 image boots through UEFI using FreeBSD's `loader.efi`. The build
 deploys QEMU's packaged `edk2-aarch64-code.fd` firmware alongside the image for
 `runqemu`.
 
-5. Boot the image in QEMU with a serial console and user-mode networking:
+5. Boot the image in QEMU:
 
 ```bash
 runqemu nographic slirp
@@ -83,9 +88,37 @@ Log in as `root` without a password. Networking is configured automatically.
 This is a development image with passwordless root access, not a hardened
 production image.
 
+## FreeBSD images and additional packages
+
+- freebsd-image-full: Default image built from FreeBSD sources
+- freebsd-image-base: Smaller image based on upstream definition of the pkgbase minimal set
+- freebsd-image-minimal: Native console/login, writable UFS and wired DHCP/DNS,
+  with device-event and syslog tools, selected independently of the upstream set
+
+```bash
+bitbake freebsd-image-minimal
+runqemu freebsd-image-minimal nographic slirp
+```
+
+The minimal image uses the same world and GENERIC kernel build as base/full,
+but installs fewer packages. It retains C.UTF-8 and native shell/PAM support,
+and omits the recovery suite, extra locales, Wi-Fi firmware/tools, cloud
+initialization, SSH, the editor, CA certificates and scheduled maintenance.
+Some libraries, including ZFS libraries, remain dependencies of the selected
+utilities; this is a package-selection profile, not a feature-stripped build.
+It retains the shared passwordless-root development configuration and service
+defaults; syslogd is installed but disabled by default, as in base/full.
+Newsyslog is retained to create the default log files during startup.
+
+Additional base components can be selected without installing the full aggregate:
+
+```bitbake
+IMAGE_INSTALL:append = " freebsd-ssh"
+```
+
 ## Optional command-line tools
 
-You ma want to install packages built from other OpenEmbedded layers, some have
+You may want to install packages built from other OpenEmbedded layers, some have
 been tested to work such as BusyBox, Bash, Vim, curl, Python3, these can easily
 be installed on the image just like its done for custom Linux builds:
 

@@ -4,7 +4,7 @@ LIC_FILES_CHKSUM = "file://${COMMON_LICENSE_DIR}/MIT;md5=0835ade698e0bcf8506ecda
 SRC_URI = "file://rc.conf file://fstab file://ttys file://loader.conf file://local.lua file://boot.config file://shrc"
 S = "${UNPACKDIR}"
 PACKAGE_ARCH = "${MACHINE_ARCH}"
-INHIBIT_DEFAULT_DEPS = "1"
+INHIBIT_DEFAULT_DEPS = True
 
 do_install() {
     install -d ${D}/etc ${D}/boot/lua ${D}/root
@@ -17,7 +17,7 @@ do_install() {
 }
 
 FILES:${PN} = "/etc /boot/loader.conf /boot/lua/local.lua /boot.config /root"
-RDEPENDS:${PN} = "freebsd-base"
+RDEPENDS:${PN} = "freebsd-runtime freebsd-rc freebsd-bootloader"
 RPROVIDES:${PN}:libc-freebsd = "base-files"
 
 python freebsd_install_osrelease_hook() {

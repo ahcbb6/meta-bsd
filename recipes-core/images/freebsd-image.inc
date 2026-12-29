@@ -1,4 +1,3 @@
-SUMMARY = "FreeBSD development image with a local passwordless root login"
 LICENSE = "MIT"
 LIC_FILES_CHKSUM = "file://${COMMON_LICENSE_DIR}/MIT;md5=0835ade698e0bcf8506ecda2f7b4f302"
 
@@ -6,14 +5,12 @@ require conf/distro/include/freebsd-source.inc
 inherit bsd-image image_types_freebsd
 
 COMPATIBLE_MACHINE = "^(qemux86-64|qemuarm64)$"
-IMAGE_INSTALL = "freebsd-base freebsd-base-files freebsd-kernel freebsd-bootloader bsd-network"
-
 IMAGE_FSTYPES = "tar.zst wic"
 WKS_FILE:qemux86-64 = "freebsd-x86-64.wks.in"
 WKS_FILE:qemuarm64 = "freebsd-aarch64.wks.in"
 WKS_FILE_DEPENDS:append:qemuarm64 = " dosfstools-native mtools-native"
 IMAGE_BOOT_FILES:qemuarm64 = "${STAGING_LIBDIR}/freebsd-boot/loader.efi;EFI/BOOT/BOOTAA64.EFI"
-DEPENDS:append:qemuarm64 = " qemu-system-native"
+do_image[depends] += "${@'freebsd-qemu-firmware:do_deploy' if d.getVar('MACHINE') == 'qemuarm64' else ''}"
 
 QB_DEFAULT_FSTYPE = "wic"
 QB_DEFAULT_KERNEL = "none"
@@ -26,11 +23,6 @@ QB_DRIVE_TYPE:qemux86-64 = "/dev/hd"
 QB_DRIVE_TYPE:qemuarm64 = "/dev/vd"
 QB_RNG = ""
 QB_OPT_APPEND:append = " -no-reboot"
-
-freebsd_deploy_qemu_firmware() {
-    install -m 0644 ${STAGING_DATADIR_NATIVE}/qemu/edk2-aarch64-code.fd ${IMGDEPLOYDIR}/
-}
-IMAGE_PREPROCESS_COMMAND:append:qemuarm64 = " freebsd_deploy_qemu_firmware"
 
 python () {
     if d.getVar("MACHINE") != "qemux86-64":

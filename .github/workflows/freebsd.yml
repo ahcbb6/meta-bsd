@@ -10,7 +10,7 @@ on:
   workflow_dispatch:
     inputs:
       extra_packages:
-        description: "Extra image packages, space-separated (e.g. vim git bash python3)"
+        description: "Extra packages for all images, space-separated (e.g. vim git bash python3)"
         required: false
         default: ""
         type: string
@@ -24,7 +24,7 @@ concurrency:
 
 jobs:
   build:
-    name: freebsd-image (${{ matrix.machine }})
+    name: FreeBSD images (${{ matrix.machine }})
     runs-on: ubuntu-26.04
     strategy:
       fail-fast: false
@@ -114,12 +114,12 @@ jobs:
           PY
           bitbake-layers show-layers
 
-      - name: Build freebsd-image
+      - name: Build FreeBSD images
         id: build
         timeout-minutes: 330
         run: |
           source openembedded-core/oe-init-build-env "$CI_BUILD_DIR"
-          bitbake freebsd-image 2>&1 | tee "$CI_ARTIFACTS/bitbake.log"
+          bitbake freebsd-image-full freebsd-image-base freebsd-image-minimal 2>&1 | tee "$CI_ARTIFACTS/bitbake.log"
 
       - name: Package images
         if: success()
