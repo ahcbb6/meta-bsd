@@ -1,5 +1,10 @@
 inherit netbsd-make
 
+# Hardening follows the NetBSD defaults: its makefiles select USE_FORT and
+# USE_SSP per directory, and MKRELRO and MKPIE for the whole system.
+SECURITY_CFLAGS = ""
+SECURITY_LDFLAGS = ""
+
 DEBUG_PREFIX_MAP:append = " -ffile-prefix-map=${B}/obj${S}=${TARGET_DBGSRC_DIR}"
 
 do_configure[noexec] = True

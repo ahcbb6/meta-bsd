@@ -18,8 +18,6 @@ SRC_URI += " \
     file://0008-libkern-honor-NOGCCERROR.patch \
     file://0009-zfs-include-ioctl-declaration.patch \
     file://0010-libzfs-clear-integer-address-fields-with-zero.patch \
-    file://0011-solaris-disable-dependent-format-security-warning.patch \
-    file://0012-standalone-disable-external-stack-protection.patch \
     file://0013-use-literal-formats-for-diagnostic-text.patch \
     file://0014-refer-use-CPPFLAGS-for-generated-parser-includes.patch \
     file://0016-efiboot-set-only-the-objcopy-output-format.patch \
