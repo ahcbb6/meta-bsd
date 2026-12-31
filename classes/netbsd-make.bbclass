@@ -4,6 +4,9 @@ NETBSD_DESTDIR = "${B}/dest"
 NETBSD_NATIVE_TOOL_ARGS = "INSTALL=${NETBSD_TOOLDIR}/bin/nbinstall DBSYM=${NETBSD_TOOLDIR}/bin/nbdbsym"
 NETBSD_NATIVE_TOOL_ARGS:class-native = ""
 
+# host-mkdep only accepts -isystem with a separate argument.
+BUILD_CPPFLAGS = "-isystem ${STAGING_INCDIR_NATIVE}"
+
 netbsd_make() {
     unset MAKEFLAGS MFLAGS MAKELEVEL MAKEOBJDIR
     export MAKEOBJDIRPREFIX="${B}/obj"

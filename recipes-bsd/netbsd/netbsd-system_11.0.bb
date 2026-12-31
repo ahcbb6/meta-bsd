@@ -22,8 +22,7 @@ SRC_URI += " \
     file://0012-standalone-disable-external-stack-protection.patch \
     file://0013-use-literal-formats-for-diagnostic-text.patch \
     file://0014-refer-use-CPPFLAGS-for-generated-parser-includes.patch \
-    file://0015-mk-add-PIE-flags-to-external-CXXFLAGS.patch \
-    file://0016-efiboot-isolate-standalone-linker-flags.patch \
+    file://0016-efiboot-set-only-the-objcopy-output-format.patch \
     file://0017-efiboot-remove-unused-PHDR-segment.patch \
     file://0018-crunchgen-use-the-OE-toolchain-symbol-renamer.patch \
     file://0019-mk-allow-external-reproducibility-flags.patch \

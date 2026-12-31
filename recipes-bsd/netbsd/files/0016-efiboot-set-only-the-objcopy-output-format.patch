@@ -1,0 +1,19 @@
+From: christos <christos@NetBSD.org>
+Subject: [PATCH] efiboot: set only the objcopy output format
+
+--target also forces the input format and prevents GNU objcopy from reading
+the intermediate ELF file.
+
+Upstream-Status: Backport [https://github.com/NetBSD/src/commit/d44bccd21472189090dcc461007976d0314e9d96]
+
+--- a/sys/arch/i386/stand/efiboot/Makefile.efiboot
++++ b/sys/arch/i386/stand/efiboot/Makefile.efiboot
+@@ -143,7 +143,7 @@
+ ${PROG}: ${PROG}.so
+ 	${OBJCOPY} -j .text -j .sdata -j .data -j .dynamic -j .dynsym	\
+ 	    -j .rel -j .rel.* -j .rela -j .rela.* -j .reloc		\
+-	    --subsystem efi-app	--target=${OBJFMT} ${PROG}.so ${.TARGET}
++	    --subsystem efi-app	--output-target=${OBJFMT} ${PROG}.so ${.TARGET}
+ 
+ .include <bsd.prog.mk>
+ 
