@@ -8,8 +8,6 @@ LIC_FILES_CHKSUM = " \
 
 require conf/distro/include/netbsd-${PV}.inc
 require netbsd-src.inc
-SRC_URI += "file://0005-cdboot-disable-build-id-for-raw-boot-sector.patch \
-            file://0006-diskboot-disable-build-id-for-raw-boot-sectors.patch"
 inherit netbsd-freestanding
 
 COMPATIBLE_HOST = "(x86_64|aarch64)-.*-netbsd"

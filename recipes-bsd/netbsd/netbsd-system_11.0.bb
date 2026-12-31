@@ -15,8 +15,6 @@ do_install[file-checksums] += "${LAYERDIR_bsd}/recipes-bsd/freebsd/files/apply-m
 PSEUDO_PASSWD = "${WORKDIR}/pseudo-passwd:${STAGING_DIR_TARGET}:${PSEUDO_SYSROOT}"
 
 SRC_URI += " \
-    file://0005-cdboot-disable-build-id-for-raw-boot-sector.patch \
-    file://0006-diskboot-disable-build-id-for-raw-boot-sectors.patch \
     file://0008-libkern-honor-NOGCCERROR.patch \
     file://0009-zfs-include-ioctl-declaration.patch \
     file://0010-libzfs-clear-integer-address-fields-with-zero.patch \
@@ -30,7 +28,6 @@ SRC_URI += " \
     file://0018-crunchgen-use-the-OE-toolchain-symbol-renamer.patch \
     file://0019-mk-allow-external-reproducibility-flags.patch \
     file://0020-groff-use-NetBSD-sed-path.patch \
-    file://0021-stand-disable-build-ids-in-raw-PXE-DOS-and-FAT-boot.patch \
     file://0022-mdsetimage-enable-ELF64-for-aarch64.patch \
     file://0023-sets-reset-architecture-list-prefix.patch \
 "
