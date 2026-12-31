@@ -17,7 +17,6 @@ require netbsd-src.inc
 
 SRC_URI += " \
     file://0001-make-allow-overriding-the-bootstrap-system-mk-path.patch \
-    file://0002-host-mkdep-accept-joined-isystem-options.patch \
     file://0003-rpcgen-propagate-preprocessor-failures.patch \
     file://0007-dbsym-allow-installed-bfd-libraries.patch \
     file://0018-crunchgen-use-the-OE-toolchain-symbol-renamer.patch \

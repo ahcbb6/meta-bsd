@@ -1,5 +1,10 @@
 inherit netbsd-make
 
+# Hardening follows the NetBSD defaults: its makefiles select USE_FORT and
+# USE_SSP per directory, and MKRELRO and MKPIE for the whole system.
+SECURITY_CFLAGS = ""
+SECURITY_LDFLAGS = ""
+
 DEBUG_PREFIX_MAP:append = " -ffile-prefix-map=${B}/obj${S}=${TARGET_DBGSRC_DIR}"
 
 do_configure[noexec] = True
@@ -9,7 +14,10 @@ netbsd_target_make() {
     # Environment flags allow the upstream makefiles to append internal flags.
     export CFLAGS="${CFLAGS}"
     export CPPFLAGS="${CPPFLAGS}"
-    export LDFLAGS="${LDFLAGS} -L${NETBSD_LIBGCCDIR}"
+    # Some makefiles pass LDFLAGS to ld, so the wrappers add the -Wl options.
+    export LDFLAGS="-L${NETBSD_LIBGCCDIR}"
+    # sys.mk derives CXXFLAGS from CFLAGS, including the PIE flags.
+    unset CXXFLAGS
     export M4="${NETBSD_TOOLDIR}/bin/nbm4"
     export LFLAGS="-L"
     export YFLAGS="-l"
@@ -27,7 +35,7 @@ netbsd_target_prepare() {
     # mkdep and rpcgen require executable paths, not multiword OE commands.
     cat > ${B}/netbsd-gcc <<'EOF'
 #!/bin/sh
-exec ${CC} -B${NETBSD_DESTDIR}/usr/lib/ "$@"
+exec ${CC} ${LDFLAGS} -B${NETBSD_DESTDIR}/usr/lib/ "$@"
 EOF
     cat > ${B}/netbsd-cpp <<'EOF'
 #!/bin/sh
@@ -35,7 +43,7 @@ exec ${TARGET_PREFIX}cpp ${TARGET_CC_ARCH} --sysroot=${RECIPE_SYSROOT} -x c "$@"
 EOF
     cat > ${B}/netbsd-g++ <<'EOF'
 #!/bin/sh
-exec ${CXX} -B${NETBSD_DESTDIR}/usr/lib/ "$@"
+exec ${CXX} ${LDFLAGS} -B${NETBSD_DESTDIR}/usr/lib/ "$@"
 EOF
     chmod 0755 ${B}/netbsd-gcc ${B}/netbsd-cpp ${B}/netbsd-g++
     NETBSD_GCC_VERSION="$(${CC} -dumpversion)"

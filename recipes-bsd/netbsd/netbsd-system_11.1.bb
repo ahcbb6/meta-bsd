@@ -15,24 +15,19 @@ do_install[file-checksums] += "${LAYERDIR_bsd}/recipes-bsd/freebsd/files/apply-m
 PSEUDO_PASSWD = "${WORKDIR}/pseudo-passwd:${STAGING_DIR_TARGET}:${PSEUDO_SYSROOT}"
 
 SRC_URI += " \
-    file://0005-cdboot-disable-build-id-for-raw-boot-sector.patch \
-    file://0006-diskboot-disable-build-id-for-raw-boot-sectors.patch \
     file://0008-libkern-honor-NOGCCERROR.patch \
     file://0009-zfs-include-ioctl-declaration.patch \
     file://0010-libzfs-clear-integer-address-fields-with-zero.patch \
-    file://0011-solaris-disable-dependent-format-security-warning.patch \
-    file://0012-standalone-disable-external-stack-protection.patch \
     file://0013-use-literal-formats-for-diagnostic-text.patch \
     file://0014-refer-use-CPPFLAGS-for-generated-parser-includes.patch \
-    file://0015-mk-add-PIE-flags-to-external-CXXFLAGS.patch \
-    file://0016-efiboot-isolate-standalone-linker-flags.patch \
+    file://0016-efiboot-set-only-the-objcopy-output-format.patch \
     file://0017-efiboot-remove-unused-PHDR-segment.patch \
     file://0018-crunchgen-use-the-OE-toolchain-symbol-renamer.patch \
     file://0019-mk-allow-external-reproducibility-flags.patch \
     file://0020-groff-use-NetBSD-sed-path.patch \
-    file://0021-stand-disable-build-ids-in-raw-PXE-DOS-and-FAT-boot.patch \
     file://0022-mdsetimage-enable-ELF64-for-aarch64.patch \
     file://0023-sets-reset-architecture-list-prefix.patch \
+    file://0024-efiboot-ignore-user-CPUFLAGS-for-bootx64.patch \
 "
 
 # Rump component libraries register themselves without direct symbol references.
