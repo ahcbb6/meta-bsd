@@ -27,6 +27,7 @@ SRC_URI += " \
     file://0020-groff-use-NetBSD-sed-path.patch \
     file://0022-mdsetimage-enable-ELF64-for-aarch64.patch \
     file://0023-sets-reset-architecture-list-prefix.patch \
+    file://0024-efiboot-ignore-user-CPUFLAGS-for-bootx64.patch \
 "
 
 # Rump component libraries register themselves without direct symbol references.

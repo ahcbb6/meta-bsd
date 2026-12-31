@@ -1,0 +1,20 @@
+From: jakllsch <jakllsch@NetBSD.org>
+Subject: [PATCH] efiboot: ignore user CPUFLAGS and COPTS for bootx64.efi
+
+The firmware does not enable AVX, so a loader built with
+-march=x86-64-v3 stops with an invalid opcode exception.
+
+Upstream-Status: Backport [https://github.com/NetBSD/src/commit/d894b81d9630af4a2ad7558d7f2d6781d017d350]
+
+--- a/sys/arch/i386/stand/efiboot/bootx64/Makefile
++++ b/sys/arch/i386/stand/efiboot/bootx64/Makefile
+@@ -6,7 +6,8 @@ NEWVERSWHAT=	"EFI Boot (x64)"
+ 
+ EXTRA_SOURCES=	efibootx64.c startprog64.S multiboot64.S
+ 
+-COPTS+=		-mno-red-zone
++CPUFLAGS=	-march=x86-64 -mtune=generic
++COPTS=		-mno-red-zone
+ CPPFLAGS+=	-DEFI_FUNCTION_WRAPPER
+ 
+ # Follow the suit of Makefile.kern.inc; needed for the lfs64 union
