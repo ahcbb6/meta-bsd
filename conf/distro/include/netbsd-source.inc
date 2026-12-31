@@ -1,4 +1,4 @@
-NETBSD_VERSION ?= "11.0"
+NETBSD_VERSION ?= "11.1"
 require conf/distro/include/netbsd-${NETBSD_VERSION}.inc
 
 REQUIRED_VERSION_netbsd-tools-native = "${NETBSD_VERSION}"
