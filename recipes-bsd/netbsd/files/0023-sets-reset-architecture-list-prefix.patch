@@ -1,26 +1,23 @@
-From: Alejandro Hernandez <alejandro@enedino.org>
-Subject: [PATCH] sets: reset the architecture-list prefix for each lookup
+From: hkenken <hkenken@NetBSD.org>
+Subject: [PATCH] sets: do not inherit prefix from the environment
 
-OpenEmbedded exports prefix=/usr. The architecture-list helper only
-assigns its prefix when a module or rescue prefix is requested, leaving
-that environment value active for ordinary architecture lists. This
-silently omits ad.aarch64 and its installed bootloader and utilities.
+OpenEmbedded exports prefix=/usr. The architecture-list helper used that
+value and silently omitted ad.aarch64 and its installed bootloader and
+utilities.
 
-Always derive the prefix from the current argument. This also prevents
-a previous module or rescue lookup from affecting subsequent lookups.
-
-Upstream-Status: Pending
+Upstream-Status: Backport [https://github.com/NetBSD/src/commit/57bd553369e4aa727b3d986cad5ae7cf29cc2f5a]
 
 --- a/distrib/sets/sets.subr
 +++ b/distrib/sets/sets.subr
-@@ -757,9 +757,7 @@
+@@ -757,9 +757,8 @@
  
  list_set_lists_common_ad()
  {
 -	setdir=$setsdir/lists/$1; _prefix=$2
 -
 -	[ -n "$_prefix" ] && prefix="$_prefix".
-+	setdir=$setsdir/lists/$1; prefix=${2:+$2.}
++	local prefix="${2:+$2.}"
++	setdir=$setsdir/lists/$1
  
  	# Prefer a <prefix>.ad.${MACHINE_ARCH} over a
  	# <prefix>.ad.${MACHINE_CPU}, since the arch-
