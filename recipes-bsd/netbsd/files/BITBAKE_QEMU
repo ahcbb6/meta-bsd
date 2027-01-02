@@ -37,3 +37,8 @@ vioif* at virtio?
 pseudo-device loop
 pseudo-device bpfilter
 pseudo-device pty
+
+# PaX settings from GENERIC, without its debug options.
+options PAX_SEGVGUARD=0
+options PAX_MPROTECT=1
+options PAX_ASLR=1
